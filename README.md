@@ -8,6 +8,15 @@ This project provides patches and a local build script to make Timely Alarm Cloc
 - Start Timely in local mode without a Google account. The patch uses the app's existing database defaults, preserves existing records, and disables Google account sync.
 - Add notification-based alarm and timer alerts on Android 10 and later. Timely creates the custom channels when it needs to post an alert and notifications are enabled. Countdown timers use idle-capable exact alarms on Android 6 and later. [Android full-screen intent behavior](https://source.android.com/docs/core/permissions/fsi-limits)
 
+## Screenshots
+
+<p>
+  <img src="img/alarm.jpg" width="170" alt="Timely alarm screen">
+  <img src="img/clock.jpg" width="170" alt="Timely clock screen">
+  <img src="img/timer.jpg" width="170" alt="Timely countdown timer">
+  <img src="img/stopwatch.jpg" width="170" alt="Timely stopwatch">
+</p>
+
 ## Build locally
 
 On macOS or Linux, install Bash, Python 3, a JDK with `keytool`, Apktool 3.0.3, and Android SDK Build Tools. The build was tested on macOS with Build Tools 36.0.0. Keep `build.sh` and `patches/` together.

@@ -8,3 +8,4 @@
 /.signing-build.*/
 
 .DS_Store
+.idea
