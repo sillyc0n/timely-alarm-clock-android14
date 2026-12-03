@@ -1,0 +1,10 @@
+# Local APK inputs and build outputs
+*.apk
+/dist/
+.build.*/
+
+# Private signing material
+/.signing/
+/.signing-build.*/
+
+.DS_Store
