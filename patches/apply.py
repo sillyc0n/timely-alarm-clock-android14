@@ -176,3 +176,93 @@ account_query = settings_text.index("    invoke-static {p1}, Landroid/accounts/A
 start = settings_text.rindex("    invoke-virtual {p0}", 0, account_query)
 end = settings_text.index("    if-le p1, v3, :cond_4", account_query)
 replace(settings, settings_text[start:end], "    const/4 p1, 0x0\n\n")
+
+# The swipe tutorial lives on the alarm page beneath these fragment containers.
+swipe_view = sources / "tutorial/TutorialSwipeView.smali"
+swipe_type = "Lch/bitspin/timely/tutorial/TutorialSwipeView;"
+relative_layout = "Lch/bitspin/timely/view/InjectableRelativeLayout;"
+layout_listener = "Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;"
+replace(
+    swipe_view,
+    ".implements Lch/bitspin/timely/view/f;",
+    f".implements Lch/bitspin/timely/view/f;\n.implements {layout_listener}",
+)
+
+for lifecycle, listener_method in [
+    ("onAttachedToWindow", "addOnGlobalLayoutListener"),
+    ("onDetachedFromWindow", "removeOnGlobalLayoutListener"),
+]:
+    superclass_call = f"    invoke-super {{p0}}, {relative_layout}->{lifecycle}()V"
+    listener_call = (
+        f"    invoke-virtual {{p0}}, {swipe_type}->getViewTreeObserver()Landroid/view/ViewTreeObserver;\n"
+        "    move-result-object v0\n"
+        f"    invoke-virtual {{v0, p0}}, Landroid/view/ViewTreeObserver;->{listener_method}({layout_listener})V"
+    )
+    if lifecycle == "onAttachedToWindow":
+        replacement = superclass_call + "\n\n" + listener_call
+    else:
+        replacement = listener_call + "\n\n" + superclass_call
+    replace(swipe_view, superclass_call, replacement)
+
+with swipe_view.open("a") as smali:
+    smali.write("""
+.method private static hasContent(Landroid/view/View;I)Z
+    .locals 1
+
+    invoke-virtual {p0, p1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    if-eqz v0, :empty
+
+    check-cast v0, Landroid/view/ViewGroup;
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->getChildCount()I
+    move-result v0
+    if-eqz v0, :empty
+
+    const/4 v0, 0x1
+    return v0
+
+    :empty
+    const/4 v0, 0x0
+    return v0
+.end method
+
+.method public onGlobalLayout()V
+    .locals 2
+
+    invoke-virtual {p0}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->getRootView()Landroid/view/View;
+    move-result-object v0
+
+    # fragment_full_container contains Settings.
+    const v1, 0x7f08007b
+    invoke-static {v0, v1}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->hasContent(Landroid/view/View;I)Z
+    move-result v1
+    if-nez v1, :covered
+
+    # detail_container contains the alarm editor.
+    const v1, 0x7f08005c
+    invoke-static {v0, v1}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->hasContent(Landroid/view/View;I)Z
+    move-result v1
+    if-nez v1, :covered
+
+    # set_time_container contains the time picker.
+    const v1, 0x7f0800db
+    invoke-static {v0, v1}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->hasContent(Landroid/view/View;I)Z
+    move-result v1
+    if-nez v1, :covered
+
+    const/4 v0, 0x0
+    goto :update
+
+    :covered
+    const/4 v0, 0x4
+
+    :update
+    invoke-virtual {p0}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->getVisibility()I
+    move-result v1
+    if-eq v0, v1, :done
+    invoke-virtual {p0, v0}, Lch/bitspin/timely/tutorial/TutorialSwipeView;->setVisibility(I)V
+
+    :done
+    return-void
+.end method
+""")

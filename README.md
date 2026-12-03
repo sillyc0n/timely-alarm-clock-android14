@@ -7,6 +7,7 @@ This project provides patches and a local build script to make Timely Alarm Cloc
 - Raise the target SDK from 21 to 23, the minimum for a fresh install on Android 14. [Android 14 behavior changes](https://developer.android.com/about/versions/14/behavior-changes-all#minimum-installable-target-api-level)
 - Start Timely in local mode without a Google account. The patch uses the app's existing database defaults, preserves existing records, and disables Google account sync.
 - Add notification-based alarm and timer alerts on Android 10 and later. Timely creates the custom channels when it needs to post an alert and notifications are enabled. Countdown timers use idle-capable exact alarms on Android 6 and later. [Android full-screen intent behavior](https://source.android.com/docs/core/permissions/fsi-limits)
+- Hide the “Add alarm” swipe hint while Settings, the alarm editor, or the time picker is open. When you return to the alarm list, the hint reappears if the tutorial is still active. Timely uses its original rules to record tutorial completion.
 
 ## Screenshots
 
