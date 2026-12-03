@@ -9,7 +9,7 @@ usage() {
     cat <<'HELP'
 Usage: build.sh [SOURCE.apk [OUTPUT.apk]]
 
-Apply the Timely 1.3.2 Android 14 patches and sign the result.
+Apply the Timely 1.3.2 interoperability patches and sign the result.
 Without arguments, use the original APK and dist/ in the patch project.
 Paths supplied as arguments are relative to the current directory.
 Set ANDROID_BUILD_TOOLS to override Android SDK Build Tools discovery.
@@ -144,7 +144,7 @@ fi
 "$apksigner" verify --verbose --print-certs "$work_dir/signed.apk"
 "$zipalign" -c 4 "$work_dir/signed.apk"
 "$aapt" dump badging "$work_dir/signed.apk" > "$work_dir/badging"
-grep -Fx "targetSdkVersion:'23'" "$work_dir/badging"
+grep -Fx "targetSdkVersion:'24'" "$work_dir/badging"
 grep -Fx "sdkVersion:'15'" "$work_dir/badging"
 grep -F "package: name='ch.bitspin.timely' versionCode='34' versionName='1.3.2'" "$work_dir/badging"
 mv -f "$work_dir/signed.apk" "$output"

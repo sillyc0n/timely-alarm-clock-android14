@@ -14,7 +14,7 @@ def replace(path, before, after):
     path.write_text(content.replace(before, after))
 
 
-replace(decoded / "apktool.yml", "targetSdkVersion: 21\n", "targetSdkVersion: 23\n")
+replace(decoded / "apktool.yml", "targetSdkVersion: 21\n", "targetSdkVersion: 24\n")
 permission = '    <uses-permission android:name="android.permission.VIBRATE"/>'
 replace(
     decoded / "AndroidManifest.xml",
